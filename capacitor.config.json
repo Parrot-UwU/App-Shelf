@@ -1,0 +1,13 @@
+{
+  "appId": "com.anshinfotech.appshelf",
+  "appName": "App Shelf",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

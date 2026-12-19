@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">App Shelf</string>
+    <string name="title_activity_main">App Shelf</string>
+    <string name="package_name">com.anshinfotech.appshelf</string>
+    <string name="custom_url_scheme">com.anshinfotech.appshelf</string>
+</resources>

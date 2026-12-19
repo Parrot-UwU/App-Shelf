@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F1F4F0">
+<title>App Shelf</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section class="screen" id="screen-home">
+    <header class="top">
+      <div class="grow">
+        <h1>App Shelf</h1>
+        <p class="sub" id="homeSub"></p>
+      </div>
+      <button class="round" id="btnStats" aria-label="Stats"></button>
+      <button class="round" id="btnSettings" aria-label="Settings"></button>
+    </header>
+    <div class="search">
+      <span class="search-ico" id="searchIco"></span>
+      <input id="searchInput" type="search" placeholder="Search apps, tags, notes" autocomplete="off" aria-label="Search your apps">
+    </div>
+    <div id="homeBody"></div>
+  </section>
+
+  <!-- LIST (category, tag, favourites) -->
+  <section class="screen" id="screen-list" hidden>
+    <header class="top compact">
+      <button class="round" id="btnBackList" aria-label="Back"></button>
+      <div class="grow">
+        <h1 class="h-sm" id="listTitle"></h1>
+        <p class="sub" id="listSub"></p>
+      </div>
+      <button class="chip-btn" id="btnSort" aria-haspopup="menu"></button>
+    </header>
+    <div id="listBody" class="list"></div>
+  </section>
+
+  <!-- DETAIL -->
+  <section class="screen" id="screen-detail" hidden>
+    <header class="top compact">
+      <button class="round" id="btnBackDetail" aria-label="Back"></button>
+      <div class="grow"></div>
+      <button class="round" id="btnFav" aria-label="Favourite"></button>
+    </header>
+    <div id="detailBody"></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="screen" id="screen-stats" hidden>
+    <header class="top compact">
+      <button class="round" id="btnBackStats" aria-label="Back"></button>
+      <div class="grow">
+        <h1 class="h-sm">Stats</h1>
+        <p class="sub">A look at your shelf</p>
+      </div>
+    </header>
+    <div id="statsBody"></div>
+  </section>
+
+  <button class="fab" id="btnAdd" aria-label="Add apps"><span id="fabIco"></span><span>Add app</span></button>
+</div>
+
+<!-- SHEET: add (link, manual, phone) -->
+<div class="sheet-wrap" id="sheetAdd" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet tall" role="dialog" aria-modal="true" aria-label="Add apps">
+    <div class="grab"></div>
+    <h2>Add apps</h2>
+    <div class="seg" role="tablist" id="addTabs">
+      <button role="tab" data-tab="link" aria-selected="true">Link</button>
+      <button role="tab" data-tab="search" aria-selected="false">Search</button>
+      <button role="tab" data-tab="manual" aria-selected="false">Manual</button>
+      <button role="tab" data-tab="phone" aria-selected="false">On phone</button>
+    </div>
+
+    <div id="tab-link">
+      <p class="sub">Paste one or more Play Store links. You can also share a link from the Play Store straight into this app.</p>
+      <textarea id="importText" rows="4" placeholder="https://play.google.com/store/apps/details?id=..."></textarea>
+      <p class="hint" id="keyHintLink" hidden>No Gemini key yet, so summaries will use the store text only. Add a key in Settings.</p>
+      <label class="check"><input type="checkbox" id="autoLink"><span>Sort automatically, skip the quiz</span></label>
+      <div class="msg err" id="importErr" role="alert" hidden></div>
+      <div class="row">
+        <button class="btn ghost" data-close>Cancel</button>
+        <button class="btn" id="btnDoImport">Import</button>
+      </div>
+    </div>
+
+    <div id="tab-search" hidden>
+      <p class="sub">Search the Play Store by app name to find and add apps.</p>
+      <div class="search" style="margin:8px 0">
+        <input id="storeSearchInput" type="search" placeholder="Search Play Store..." aria-label="Search Play Store">
+        <button class="btn small" id="btnStoreSearch">Search</button>
+      </div>
+      <div id="storeSearchResults" class="list" style="max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:8px"></div>
+      <div class="msg err" id="storeSearchErr" role="alert" hidden></div>
+      <div class="row">
+        <button class="btn ghost" data-close>Cancel</button>
+      </div>
+    </div>
+
+    <div id="tab-manual" hidden>
+      <div class="block"><label for="mName">Name</label><input id="mName" maxlength="40" placeholder="App name"></div>
+      <div class="block"><label for="mCat">Category</label><select id="mCat"></select></div>
+      <div class="block" id="mNewWrap" hidden><label for="mNew">New category</label><input id="mNew" maxlength="24" placeholder="e.g. Reading"></div>
+      <div class="block"><label for="mDesc">Paste store description (AI will summarise this)</label><textarea id="mDesc" rows="3" placeholder="Paste the 'About this app' text here..."></textarea></div>
+      <div class="block"><label for="mSummary">What it does</label><textarea id="mSummary" rows="2" maxlength="200" placeholder="Optional"></textarea></div>
+      <div class="block"><label for="mTags">Tags</label><input id="mTags" maxlength="80" placeholder="work, daily (optional)"></div>
+      <div class="block"><label for="mLink">Play Store link</label><input id="mLink" inputmode="url" placeholder="Optional"></div>
+      <div class="msg err" id="manualErr" role="alert" hidden></div>
+      <div class="row">
+        <button class="btn ghost" id="btnAiFill">Fill with AI</button>
+        <button class="btn" id="btnSaveManual">Save to shelf</button>
+      </div>
+    </div>
+
+    <div id="tab-phone" hidden>
+      <div id="phoneIntro">
+        <p class="sub">See the apps installed on this phone and pick the ones to add. Nothing leaves your phone except the store lookup for the apps you choose.</p>
+        <div class="row"><button class="btn" id="btnScan">Scan my phone</button></div>
+      </div>
+      <div id="phoneList" hidden>
+        <input id="phoneSearch" type="search" placeholder="Filter apps" aria-label="Filter installed apps">
+        <label class="check"><input type="checkbox" id="hideSystem" checked><span>Hide system apps</span></label>
+        <div class="pick" id="pickList"></div>
+        <p class="hint" id="keyHintPhone" hidden>No Gemini key yet, so apps are sorted by their store category. Add a key in Settings.</p>
+        <label class="check"><input type="checkbox" id="autoPhone" checked><span>Sort automatically, skip the quiz</span></label>
+        <div class="row">
+          <button class="btn ghost" id="btnPickAll">Select all shown</button>
+          <button class="btn" id="btnImportPicked" disabled>Import</button>
+        </div>
+      </div>
+      <div class="msg" id="phoneMsg" role="status" hidden></div>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: settings -->
+<div class="sheet-wrap" id="sheetSettings" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet tall" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="grab"></div>
+    <h2>Settings</h2>
+
+    <div class="block">
+      <label>Theme</label>
+      <div class="seg" id="themeSeg" role="radiogroup" aria-label="Theme">
+        <button role="radio" data-theme="system" aria-checked="true">System</button>
+        <button role="radio" data-theme="light" aria-checked="false">Light</button>
+        <button role="radio" data-theme="dark" aria-checked="false">Dark</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <label for="keyInput">Gemini API key</label>
+      <input id="keyInput" type="password" placeholder="Paste your key" autocomplete="off">
+      <p class="hint">Stored only on this phone. Get a free key at aistudio.google.com.</p>
+      <div class="row start">
+        <button class="btn small" id="btnSaveKey">Save key</button>
+        <button class="btn ghost small" id="btnTestKey">Test key</button>
+      </div>
+      <div class="msg" id="keyMsg" role="status" hidden></div>
+    </div>
+
+    <div class="block">
+      <label for="qCount">Quiz length</label>
+      <select id="qCount">
+        <option value="10">10 questions</option>
+        <option value="12">12 questions</option>
+        <option value="15">15 questions</option>
+      </select>
+    </div>
+
+    <div class="block">
+      <label class="check"><input type="checkbox" id="setCompact"><span>Compact view for app lists</span></label>
+      <label class="check"><input type="checkbox" id="setIcons"><span>Use icons for group badges</span></label>
+      <button class="btn ghost small" id="btnReviewDisclosure" style="margin-top:10px">Review what data is sent to Gemini</button>
+    </div>
+
+    <div class="block">
+      <label>Reorder Groups</label>
+      <div id="groupOrderList" style="border:1px solid var(--line);border-radius:8px;max-height:200px;overflow-y:auto"></div>
+    </div>
+
+    <div class="block">
+      <label>AI Tools</label>
+      <div class="row start">
+        <button class="btn small" id="btnBulkAiRecategorize">Bulk AI Re-categorize</button>
+      </div>
+      <p class="hint">Re-categorize all apps using Gemini based on their stored details.</p>
+    </div>
+
+    <div class="block">
+      <label>Backup</label>
+      <div class="row start">
+        <button class="btn ghost small" id="btnExport">Export</button>
+        <button class="btn ghost small" id="btnImportFile">Import</button>
+        <input type="file" id="fileInput" accept="application/json,.json" hidden>
+      </div>
+      <p class="hint">Exports a JSON file you can restore later. Your API key is never included.</p>
+    </div>
+
+    <div class="block">
+      <button class="btn danger small" id="btnClearAll">Delete all apps</button>
+      <p class="hint" id="aboutLine"></p>
+    </div>
+
+    <div class="row"><button class="btn" data-close>Done</button></div>
+  </div>
+</div>
+
+<!-- SHEET: edit app -->
+<div class="sheet-wrap" id="sheetEdit" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Edit app">
+    <div class="grab"></div>
+    <h2>Edit app</h2>
+    <div class="block"><label for="editName">Name</label><input id="editName" maxlength="40"></div>
+    <div class="block"><label for="editCat">Category</label><select id="editCat"></select></div>
+    <div class="block" id="editNewWrap" hidden><label for="editNew">New category</label><input id="editNew" maxlength="24" placeholder="e.g. Reading"></div>
+    <div class="block"><label for="editTags">Tags</label><input id="editTags" maxlength="80" placeholder="work, daily"></div>
+    <div class="block"><label for="editNote">Note</label><textarea id="editNote" rows="2" maxlength="200" placeholder="Optional"></textarea></div>
+    <div class="row">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn" id="btnSaveEdit">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: move app -->
+<div class="sheet-wrap" id="sheetMove" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Move app">
+    <div class="grab"></div>
+    <h2>Move to</h2>
+    <p class="sub" id="moveSub"></p>
+    <div class="menu" id="moveList"></div>
+    <div class="block" id="moveNewWrap" hidden><label for="moveNew">New category</label><input id="moveNew" maxlength="24" placeholder="e.g. Reading"></div>
+    <div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="btnMoveNew" hidden>Move</button></div>
+  </div>
+</div>
+
+<!-- SHEET: rename category -->
+<div class="sheet-wrap" id="sheetRename" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Rename category">
+    <div class="grab"></div>
+    <h2>Rename category</h2>
+    <div class="block"><label for="renameInput">Name</label><input id="renameInput" maxlength="24"></div>
+    <p class="hint">If the name already exists, the two categories are merged.</p>
+    <div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="btnDoRename">Rename</button></div>
+  </div>
+</div>
+
+<!-- SHEET: action menu (long-press, sort) -->
+<div class="sheet-wrap" id="sheetMenu" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Options">
+    <div class="grab"></div>
+    <h2 id="menuTitle"></h2>
+    <p class="sub" id="menuSub" hidden></p>
+    <div class="menu" id="menuList" role="menu"></div>
+  </div>
+</div>
+
+<!-- QUIZ (swipeable cards) -->
+<div class="quiz-wrap" id="quizWrap" hidden>
+  <div class="quiz" id="quiz"></div>
+</div>
+
+<div class="toast" id="toast" hidden role="status"><span id="toastText"></span><button id="toastAction" hidden>Undo</button></div>
+
+<!-- SHEET: AI Disclosure -->
+<div class="sheet-wrap" id="sheetDisclosure" hidden>
+  <div class="scrim"></div>
+  <div class="sheet tall" role="dialog" aria-modal="true" aria-label="Gemini AI Disclosure">
+    <div class="grab"></div>
+    <h2>What is sent to Gemini</h2>
+    <p class="sub">App Shelf asks Google Gemini to describe and sort your apps, using your own API key.</p>
+    <div class="block">
+      <p><strong>Sent:</strong> an app's public Play Store text and name; the quiz questions and the answers you pick; and the names of the categories already on your shelf, so it can reuse them.</p>
+      <p style="margin-top:10px"><strong>Never sent:</strong> your list of installed apps, your notes, tags, favourites, or backups.</p>
+      <p style="margin-top:10px"><strong>Your key:</strong> stays on this phone and is only attached to requests going to Google. It is never included in an export.</p>
+      <p style="margin-top:10px"><strong>Accuracy:</strong> AI can guess wrong. You can always edit an app afterwards.</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnAcceptDisclosure">I understand</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/vendor/capacitor.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/views.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/add.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
