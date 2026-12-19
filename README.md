@@ -34,7 +34,7 @@ Tests: `npm test`. See `BUILD.md` for the real-device checklist and `docs/` for 
 Play Store page scraping can break when Google changes its markup; the fix lives in `scrapeStore()` in `www/js/ai.js`.
 
 ## About
-Built by **Ansh**, founder of [Ansh Infotech](https://anshinfotech.odoo.com), a laptop and PC repair shop in Ghaziabad. I design the product, test it on real devices and make the decisions; AI coding tools help me write the code.
+Built by **Ansh**, a student from Ghaziabad who loves electronics, coding projects and content creation. I design the product, test it on real devices and make the decisions; AI coding tools help me write the code.
 
 <!-- CHECK: draft text, edit so it is true for you -->
 ## Why I built it
